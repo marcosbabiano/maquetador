@@ -171,7 +171,7 @@ export function puntEquilibrio(f: Formato, hs: HuecoEvaluado[], conPaginaVacia: 
   let v: number;
   if (conPaginaVacia) {
     // Página en blanco intencionada: elegante con 1 foto, aceptable con 2, mala con más.
-    v = n === 1 ? 0.92 : n === 2 ? 0.6 : 0.2;
+    v = (n === 1 ? 0.92 : n === 2 ? 0.6 : 0.2) * (ocupacionObjetivo >= 0.5 ? 0.45 : 1);
   } else {
     const ratio = Math.min(izq, der) / Math.max(izq, der, 1);
     v = 0.55 + 0.45 * clamp01(ratio / 0.45);

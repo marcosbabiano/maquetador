@@ -2046,6 +2046,10 @@ textarea {
   padding: 0;
 }
 
+.chincheta span {
+  rotate: 45deg;
+}
+
 .chincheta.resuelta {
   background: var(--oliva);
 }

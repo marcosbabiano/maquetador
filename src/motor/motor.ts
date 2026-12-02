@@ -134,7 +134,7 @@ export function maquetarAlbum(entrada: EntradaAlbum): ResultadoAlbum {
     if (libres > fs.length && fs.length > 0) {
       avisos.push(`«${cap.nombre}»: solo hay ${fs.length} fotos para ${libres} pliegos; se usarán ${fs.length}.`);
     }
-    const cortes = libres > 0 && fs.length ? paginar(fs, libres, { min, max }) : [];
+    const cortes = libres > 0 && fs.length ? paginar(fs, libres, { min, max, rellenar: estilo.rellenar }) : [];
     let grupos = cortes.map(([a, b]) => fs.slice(a, b));
     grupos = refinarCortes(grupos, ctx, min, max);
     const libresMaquetados: PliegoMaquetado[] = grupos.map((g) => {

@@ -167,7 +167,7 @@ function Libro({
             onPointerUp={(e) => e.stopPropagation()}
             onClick={() => setActivo(activo === c.id ? null : c.id)}
           >
-            {k + 1}
+            <span>{k + 1}</span>
           </button>
         ))}
     </div>

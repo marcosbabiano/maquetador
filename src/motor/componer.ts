@@ -207,9 +207,13 @@ function construirDiseno(
   let total = totalPonderado(desglose, ctx.pesos);
   const avisos: Aviso[] = ordenados.flatMap((h) => h.avisos);
   // Penalización severa por caras cortadas o en el pliegue
-  const graves = avisos.filter((a) => a.tipo === 'cara-cortada' || a.tipo === 'cara-pliegue').length;
-  total *= Math.pow(0.8, graves);
+  // Una cara en el pliegue es inaceptable al imprimir; una cara cortada, muy grave
+  const enPliegue = avisos.filter((a) => a.tipo === 'cara-pliegue').length;
+  const cortadas = avisos.filter((a) => a.tipo === 'cara-cortada').length;
+  total *= Math.pow(0.5, enPliegue) * Math.pow(0.78, cortadas);
   if (ctx.familiaPreferida && ctx.familiaPreferida === familia) total += 0.03;
+  // Al llenar páginas, una página en blanco es el último recurso (mejor la doble página)
+  if (ctx.estilo.rellenar && conPaginaVacia) total *= 0.7;
   // En el estilo a sangre, la foto encajada es un último recurso
   if (ctx.estilo.nombre === 'sangre' && familia.includes('encajada')) total *= 0.8;
   const roles = asignarRoles(ordenados, desglose.jerarquia >= 0.5);

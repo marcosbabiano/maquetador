@@ -8,6 +8,8 @@ import type { FotoMotor } from './tipos';
 export interface OpcionesPaginacion {
   min: number;
   max: number;
+  /** Estilo que llena las páginas: los pliegos de una sola foto se evitan. */
+  rellenar?: boolean;
 }
 
 /** Saltos de tiempo normalizados 0..1 entre fotos consecutivas (índice i = salto antes de la foto i). */
@@ -25,7 +27,7 @@ export function saltosNormalizados(fotos: FotoMotor[]): number[] {
   return gaps.map((g) => Math.min(1, Math.log1p(g / mediana) / tope));
 }
 
-export function costeTramo(fotos: FotoMotor[], saltos: number[], i: number, j: number, objetivo: number): number {
+export function costeTramo(fotos: FotoMotor[], saltos: number[], i: number, j: number, objetivo: number, rellenar = false): number {
   const L = j - i;
   let c = ((L - objetivo) / Math.max(objetivo, 1)) ** 2 * 1.2;
   // Empezar pliego en un salto de tiempo natural (cambio de momento) es bueno
@@ -40,7 +42,8 @@ export function costeTramo(fotos: FotoMotor[], saltos: number[], i: number, j: n
     for (let t = i; t < j; t++) imp = Math.max(imp, importancia(fotos[t]!));
     c += (1 - imp) * (L === 1 ? 0.7 : 0.35);
     // Una vertical sola no puede ir a doble página: deja una página vacía
-    if (L === 1 && fotos[i]!.alto > fotos[i]!.ancho) c += 0.6;
+    if (L === 1 && fotos[i]!.alto > fotos[i]!.ancho) c += 1.6;
+    if (L === 1 && rellenar) c += 0.9;
   }
   // Ráfagas casi idénticas en el mismo pliego
   let sim = 0;
@@ -70,7 +73,7 @@ export function paginar(fotos: FotoMotor[], pliegos: number, op: OpcionesPaginac
         const i = j - L;
         const prev = D[s - 1]![i]!;
         if (prev === INF) continue;
-        const v = prev + costeTramo(fotos, saltos, i, j, objetivo);
+        const v = prev + costeTramo(fotos, saltos, i, j, objetivo, op.rellenar);
         if (v < mejor) {
           mejor = v;
           arg = i;
