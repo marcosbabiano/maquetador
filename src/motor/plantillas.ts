@@ -111,29 +111,43 @@ function rellenosDinamicos(f: Formato, e: Estilo, pagina: 0 | 1, props: number[]
   const C = cajaContenido(f, e, pagina);
   const out: Relleno[] = [];
   const cajas: { caja: Rect; etiqueta: string }[] = [{ caja: C, etiqueta: 'c' }];
+  const modos = e.rellenar || e.margen === 0 ? (['llenar'] as const) : (['llenar', 'exacto'] as const);
+  const maxEst = e.rellenar ? 2.1 : 1.7;
+  // Órdenes de las fotos a probar: el cronológico y, con pocas fotos, todos los demás
+  const ordenes: number[][] = [Array.from({ length: m }, (_, i) => i)];
+  if (m <= 3) {
+    const extra = m === 2 ? [[1, 0]] : m === 3 ? [[0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] : [];
+    ordenes.push(...extra);
+  } else if (m === 4) {
+    ordenes.push([1, 0, 2, 3], [0, 1, 3, 2], [2, 3, 0, 1], [0, 2, 1, 3]);
+  }
   for (const arbol of formasArbol(m)) {
     const firma = firmaArbol(arbol);
-    for (const { caja, etiqueta } of cajas) {
-      // En el estilo a sangre no se dejan bandas de aire sueltas.
-      const modos = e.margen === 0 ? (['llenar'] as const) : (['llenar', 'exacto'] as const);
-      for (const modo of modos) {
-        const comp = componerArbol(arbol, props, caja, e.separacion, modo, 'centro', pagina);
-        if (!comp) continue;
-        // Si el ajuste exacto deja muy poco aire, es casi igual a llenar: se omite.
-        if (modo === 'exacto' && comp.ocupacion > 0.93) continue;
-        // Llenar con mucho estiramiento implica mucho recorte: se omite pronto.
-        if (modo === 'llenar' && (comp.estiramiento > 1.7 || comp.estiramiento < 1 / 1.7)) continue;
-        out.push({
-          id: `p${pagina}:dyn:${etiqueta}:${modo}:${firma}`,
-          familia: modo === 'llenar' ? 'mosaico' : 'mosaico-aire',
-          huecos: comp.rects.map((r, i) => ({
-            rect: r,
-            ajuste: 'llenar',
-            sangre: tocaCorte(f, r),
-            proporcionPrevista: props[i]! * comp.estiramiento,
-          })),
-          ordenFijo: true,
-        });
+    for (const orden of ordenes) {
+      const propsOrden = orden.map((i) => props[i]!);
+      for (const { caja, etiqueta } of cajas) {
+        for (const modo of modos) {
+          // Ajuste repartido entre todas las fotos y, al llenar, concentrado en una sola
+          const variantes: (number | undefined)[] = modo === 'llenar' && m === 2 ? [undefined, ...orden.map((_, h) => h)] : [undefined];
+          for (const sola of variantes) {
+            const comp = componerArbol(arbol, propsOrden, caja, e.separacion, modo, 'centro', pagina, sola);
+            if (!comp) continue;
+            if (modo === 'exacto' && comp.ocupacion > 0.93) continue;
+            if (modo === 'llenar' && comp.estiramientos.some((x) => x > maxEst || x < 1 / maxEst)) continue;
+            // huecos[i] debe corresponder a la foto i (orden fijo)
+            const huecos: HuecoEsquema[] = new Array(m);
+            orden.forEach((foto, hoja) => {
+              const r = comp.rects[hoja]!;
+              huecos[foto] = { rect: r, ajuste: 'llenar', sangre: tocaCorte(f, r), proporcionPrevista: propsOrden[hoja]! * comp.estiramientos[hoja]! };
+            });
+            out.push({
+              id: `p${pagina}:dyn:${etiqueta}:${modo}:${firma}:${orden.join('')}${sola != null ? `:s${sola}` : ''}`,
+              familia: modo === 'llenar' ? 'mosaico' : 'mosaico-aire',
+              huecos,
+              ordenFijo: true,
+            });
+          }
+        }
       }
     }
   }
@@ -141,11 +155,15 @@ function rellenosDinamicos(f: Formato, e: Estilo, pagina: 0 | 1, props: number[]
 }
 
 /** Familias coherentes con cada estilo: «a sangre» no mezcla composiciones con aire. */
-const FAMILIAS_SANGRE = new Set(['vacia', 'sangre', 'encajada', 'rejilla', 'protagonista-apoyos', 'mosaico']);
+const FAMILIAS_SANGRE = new Set(['vacia', 'sangre', 'rejilla', 'protagonista-apoyos', 'mosaico']);
+
+/** Familias que ocupan la página entera (sin aire sobrante). */
+const FAMILIAS_LLENAS = new Set(['vacia', 'sangre', 'margen', 'rejilla', 'protagonista-apoyos', 'mosaico']);
 
 export function rellenosPagina(f: Formato, e: Estilo, pagina: 0 | 1, props: number[]): Relleno[] {
   const todos = [...rellenosBiblioteca(f, e, pagina, props.length), ...rellenosDinamicos(f, e, pagina, props)];
   if (e.nombre === 'sangre') return todos.filter((r) => FAMILIAS_SANGRE.has(r.familia));
+  if (e.rellenar) return todos.filter((r) => FAMILIAS_LLENAS.has(r.familia));
   return todos;
 }
 
@@ -186,7 +204,7 @@ export function esquemasCruzados(f: Formato, e: Estilo, n: number, props: number
       const caja: Rect = { x: C.x, y, w: C.w, h };
       const arbol = { t: 'H' as const, hijos: Array.from({ length: k }, (_, i) => ({ t: 'hoja' as const, i })) };
       const comp = k === 1 ? null : componerArbol(arbol, propsFila, caja, g, 'llenar', 'centro', pagina);
-      if (k === 1) huecos.push(hueco(f, caja, 'encajar', 'centro'));
+      if (k === 1) huecos.push(hueco(f, caja, e.rellenar ? 'llenar' : 'encajar', 'centro'));
       else if (comp) comp.rects.forEach((r) => huecos.push({ rect: r, ajuste: 'llenar', sangre: tocaCorte(f, r) }));
     };
     fila(0, izq, props.slice(1, 1 + izq));

@@ -133,6 +133,8 @@ export interface ComposicionArbol {
   rects: Rect[];
   /** Factor de estiramiento aplicado a las proporciones (1 = sin recorte). */
   estiramiento: number;
+  /** Factor por hoja. */
+  estiramientos: number[];
   /** Fracción de la caja ocupada. */
   ocupacion: number;
 }
@@ -162,13 +164,16 @@ export function componerArbol(
   modo: 'exacto' | 'llenar',
   alinear: 'centro' | 'interior' | 'exterior' = 'centro',
   pagina = 0,
+  /** Si se indica, solo esa hoja absorbe el ajuste (el resto conserva su proporción exacta). */
+  soloHoja?: number,
 ): ComposicionArbol | null {
   let s = 1;
+  const factor = (i: number, f: number) => (soloHoja == null || i === soloHoja ? f : 1);
   if (modo === 'llenar') {
     // Busca s tal que el árbol ocupe exactamente la caja: ancho(H) == W.
     const anchoCon = (f: number) => {
       const memo = new Map<Arbol, Lineal>();
-      const l = resolver(arbol, props.map((p) => p * f), separacion, memo);
+      const l = resolver(arbol, props.map((p, i) => p * factor(i, f)), separacion, memo);
       return l.A * caja.h + l.B;
     };
     let lo = Math.log(0.2);
@@ -181,7 +186,7 @@ export function componerArbol(
     }
     s = Math.exp((lo + hi) / 2);
   }
-  const propsS = props.map((p) => p * s);
+  const propsS = props.map((p, i) => p * factor(i, s));
   const { memo, w, h } = medidaRaiz(arbol, propsS, separacion, caja);
   if (!(w > 0 && h > 0)) return null;
   let x = caja.x + (caja.w - w) / 2;
@@ -195,5 +200,7 @@ export function componerArbol(
   for (const r of rects) {
     if (!r || !(r.w > 1) || !(r.h > 1)) return null;
   }
-  return { rects, estiramiento: s, ocupacion: (w * h) / (caja.w * caja.h) };
+  // Si no llena la caja (por ejemplo, la hoja sola no da para tanto), se descarta
+  if (modo === 'llenar' && (Math.abs(w - caja.w) > 0.5 || Math.abs(h - caja.h) > 0.5)) return null;
+  return { rects, estiramiento: s, estiramientos: props.map((_, i) => factor(i, s)), ocupacion: (w * h) / (caja.w * caja.h) };
 }

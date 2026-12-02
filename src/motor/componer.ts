@@ -350,7 +350,12 @@ export function componerPliego(fotosEntrada: FotoMotor[], ctx: ContextoComposici
     if (a) disenos.push(construirDiseno(ctx, x.id, x.familia, a.huecos, false, fijos));
   }
 
-  if (!disenos.length && !ctx.relajado) return componerPliego(fotosEntrada, { ...ctx, relajado: true });
+  if (!ctx.relajado) {
+    // Sin diseños, o todos con caras en el pliegue o cortadas: se admite más recorte
+    const graves = (d: DisenoPliego) => d.avisos.some((a) => a.tipo === 'cara-cortada' || a.tipo === 'cara-pliegue');
+    if (!disenos.length) return componerPliego(fotosEntrada, { ...ctx, relajado: true });
+    if (disenos.every(graves)) disenos.push(...componerPliego(fotosEntrada, { ...ctx, relajado: true, alternativas: ctx.alternativas }));
+  }
   return elegirDiversas(disenos, ctx.alternativas);
 }
 

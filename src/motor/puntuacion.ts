@@ -87,7 +87,7 @@ export function puntRecorte(hs: HuecoEvaluado[]): number {
   const media = a ? s / a : 0;
   const peor = Math.max(0, ...hs.map((h) => h.perdida));
   // Un recorte ligero (≤ 6 %) es normal en maquetación y apenas penaliza.
-  return clamp01(1 - Math.max(0, media - 0.06) / 0.3 - Math.max(0, peor - 0.3) * 1.5);
+  return clamp01(1 - Math.max(0, media - 0.08) / 0.34 - Math.max(0, peor - 0.32) * 1.5);
 }
 
 export function puntCaras(hs: HuecoEvaluado[]): number {

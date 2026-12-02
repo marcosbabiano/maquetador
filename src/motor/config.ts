@@ -1,9 +1,8 @@
 import type { Estilo, Formato, NombreEstilo, Pesos } from './tipos';
 
 /**
- * Formato de PRUEBA para la pantalla de evaluación.
- * No corresponde a ningún laboratorio: las medidas reales llegarán con los
- * perfiles de Kitoli y DreamBooksPro en la fase de producción.
+ * Formato de prueba por defecto. No corresponde a ningún laboratorio: las medidas
+ * reales llegan con los perfiles de laboratorio editables.
  */
 export const FORMATO_PRUEBA: Formato = {
   anchoPagina: 300,
@@ -20,16 +19,15 @@ export function estiloBase(nombre: NombreEstilo, formato: Formato): Estilo {
     minFotosPliego: 1,
     maxFotosPliego: 8,
     permitirDoble: true,
-    permitirPaginaVacia: true,
   };
   switch (nombre) {
     case 'sangre':
-      return { ...comun, nombre, margen: 0, margenInterior: 1.25 * k, separacion: 2.5 * k, permitirSangre: true };
+      return { ...comun, nombre, margen: 0, margenInterior: 1.25 * k, separacion: 2.5 * k, permitirSangre: true, rellenar: true, permitirPaginaVacia: false };
     case 'aire':
-      return { ...comun, nombre, margen: 28 * k, margenInterior: 22 * k, separacion: 7 * k, permitirSangre: true };
+      return { ...comun, nombre, margen: 28 * k, margenInterior: 22 * k, separacion: 7 * k, permitirSangre: true, rellenar: false, permitirPaginaVacia: true };
     case 'clasico':
     default:
-      return { ...comun, nombre: 'clasico', margen: 14 * k, margenInterior: 12 * k, separacion: 4 * k, permitirSangre: true };
+      return { ...comun, nombre: 'clasico', margen: 12 * k, margenInterior: 12 * k, separacion: 3.5 * k, permitirSangre: true, rellenar: true, permitirPaginaVacia: false };
   }
 }
 

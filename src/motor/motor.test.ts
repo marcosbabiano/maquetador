@@ -8,7 +8,7 @@ import { anchoPliego, area, interseccion, cruzaPliegue, ordenLectura } from './g
 import { maquetarAlbum, ordenarFotos } from './motor';
 import { paginar, repartirPliegos } from './paginacion';
 import { seleccionar } from './seleccion';
-import { bodaSintetica } from './pruebas/fixtures';
+import { sesionSintetica } from './pruebas/fixtures';
 import type { DisenoPliego, Formato, FotoMotor, NombreEstilo } from './tipos';
 
 const F = FORMATO_PRUEBA;
@@ -110,7 +110,7 @@ describe('orden de lectura', () => {
 
 describe('paginación', () => {
   it('reparte en exactamente N pliegos contiguos', () => {
-    const fotos = ordenarFotos(bodaSintetica({ n: 120, semilla: 3 }));
+    const fotos = ordenarFotos(sesionSintetica({ n: 120, semilla: 3 }));
     const cortes = paginar(fotos, 30, { min: 1, max: 8 });
     expect(cortes.length).toBe(30);
     expect(cortes[0]![0]).toBe(0);
@@ -127,7 +127,7 @@ describe('paginación', () => {
 
 describe('selección automática', () => {
   it('elige el número objetivo, sin rechazadas y quitando ráfagas', () => {
-    const fotos = ordenarFotos(bodaSintetica({ n: 200, semilla: 5, rafagas: 0.4 }));
+    const fotos = ordenarFotos(sesionSintetica({ n: 200, semilla: 5, rafagas: 0.4 }));
     fotos[3]!.valoracion = -1;
     const sel = seleccionar(fotos, 90);
     expect(sel.elegidas.length).toBe(90);
@@ -139,7 +139,7 @@ describe('selección automática', () => {
 describe('composición de pliegos', () => {
   for (const estilo of ['clasico', 'sangre', 'aire'] as const) {
     it(`genera diseños válidos de 1 a 8 fotos (estilo ${estilo})`, () => {
-      const todas = bodaSintetica({ n: 40, semilla: 11 });
+      const todas = sesionSintetica({ n: 40, semilla: 11 });
       for (let k = 1; k <= 8; k++) {
         const fotos = todas.slice(k * 2, k * 2 + k);
         const alts = componerPliego(fotos, ctxDe(todas, estilo));
@@ -152,14 +152,14 @@ describe('composición de pliegos', () => {
   }
 
   it('ofrece varias alternativas distintas', () => {
-    const todas = bodaSintetica({ n: 20, semilla: 2 });
+    const todas = sesionSintetica({ n: 20, semilla: 2 });
     const alts = componerPliego(todas.slice(0, 4), ctxDe(todas));
     expect(alts.length).toBeGreaterThanOrEqual(6);
     expect(new Set(alts.map((a) => a.esquemaId)).size).toBe(alts.length);
   });
 
   it('nunca deja caras cortadas cuando la foto encaja sin recorte', () => {
-    const todas = bodaSintetica({ n: 60, semilla: 9, conCaras: 1 });
+    const todas = sesionSintetica({ n: 60, semilla: 9, conCaras: 1 });
     for (let i = 0; i < 50; i += 3) {
       const fotos = todas.slice(i, i + 3);
       const mejor = componerPliego(fotos, ctxDe(todas))[0]!;
@@ -190,7 +190,7 @@ describe('composición de pliegos', () => {
 
 describe('álbum completo', () => {
   it('coloca todas las fotos una sola vez en N pliegos', () => {
-    const fotos = bodaSintetica({ n: 150, semilla: 21 });
+    const fotos = sesionSintetica({ n: 150, semilla: 21 });
     const r = maquetarAlbum({ fotos, formato: F, estilo: estiloBase('clasico', F), pliegos: 40 });
     expect(r.pliegos.length).toBe(40);
     const ids = r.pliegos.flatMap((p) => p.diseno.huecos.map((h) => h.fotoId));
@@ -200,14 +200,14 @@ describe('álbum completo', () => {
   });
 
   it('es determinista', () => {
-    const fotos = bodaSintetica({ n: 60, semilla: 4 });
+    const fotos = sesionSintetica({ n: 60, semilla: 4 });
     const a = maquetarAlbum({ fotos, formato: F, estilo: estiloBase('aire', F), pliegos: 18 });
     const b = maquetarAlbum({ fotos, formato: F, estilo: estiloBase('aire', F), pliegos: 18 });
     expect(a.pliegos.map((p) => p.diseno.esquemaId)).toEqual(b.pliegos.map((p) => p.diseno.esquemaId));
   });
 
   it('respeta los pliegos bloqueados y reparte el resto', () => {
-    const fotos = bodaSintetica({ n: 80, semilla: 8 });
+    const fotos = sesionSintetica({ n: 80, semilla: 8 });
     const base = maquetarAlbum({ fotos, formato: F, estilo: estiloBase('clasico', F), pliegos: 20 });
     const fijo = base.pliegos[5]!;
     const r = maquetarAlbum({
@@ -226,14 +226,14 @@ describe('álbum completo', () => {
   });
 
   it('modo selección usa el número de fotos objetivo', () => {
-    const fotos = bodaSintetica({ n: 200, semilla: 6 });
+    const fotos = sesionSintetica({ n: 200, semilla: 6 });
     const r = maquetarAlbum({ fotos, formato: F, estilo: estiloBase('clasico', F), pliegos: 25, modo: 'seleccion', fotosObjetivo: 80 });
     expect(r.metricas.fotosColocadas).toBe(80);
     expect(r.descartadas.length).toBe(120);
   });
 
   it('capítulos: cada pliego contiene fotos de un solo capítulo', () => {
-    const fotos = bodaSintetica({ n: 90, semilla: 12 }).map((f, i) => ({ ...f, capituloId: i < 30 ? 'prep' : i < 60 ? 'cere' : 'fiesta' }));
+    const fotos = sesionSintetica({ n: 90, semilla: 12 }).map((f, i) => ({ ...f, capituloId: i < 30 ? 'prep' : i < 60 ? 'cere' : 'fiesta' }));
     const r = maquetarAlbum({
       fotos,
       formato: F,
@@ -253,7 +253,7 @@ describe('álbum completo', () => {
 
   it('formato apaisado también genera diseños válidos', () => {
     const fmt: Formato = { anchoPagina: 300, alto: 200, sangrado: 3, zonaSegura: 8, zonaPliegue: 10 };
-    const fotos = bodaSintetica({ n: 60, semilla: 31 });
+    const fotos = sesionSintetica({ n: 60, semilla: 31 });
     const r = maquetarAlbum({ fotos, formato: fmt, estilo: estiloBase('clasico', fmt), pliegos: 20 });
     for (const p of r.pliegos) comprobarDiseno(p.diseno, fotos.filter((f) => p.fotos.includes(f.id)), fmt);
   });

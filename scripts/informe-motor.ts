@@ -6,7 +6,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { FORMATO_PRUEBA, estiloBase, maquetarAlbum } from '../src/motor';
-import { bodaSintetica } from '../src/motor/pruebas/fixtures';
+import { sesionSintetica } from '../src/motor/pruebas/fixtures';
 import type { Formato, FotoMotor, NombreEstilo, ResultadoAlbum } from '../src/motor';
 
 const salida = process.argv[2] ?? 'informe-motor.html';
@@ -38,9 +38,9 @@ function svgPliego(r: ResultadoAlbum['pliegos'][number], fotos: Map<string, Foto
 }
 
 const casos: { nombre: string; n: number; pliegos: number; estilo: NombreEstilo; formato: Formato }[] = [
-  { nombre: 'Boda 150 fotos · 40 pliegos · clásico', n: 150, pliegos: 40, estilo: 'clasico', formato: FORMATO_PRUEBA },
-  { nombre: 'Boda 300 fotos · 40 pliegos · sangre', n: 300, pliegos: 40, estilo: 'sangre', formato: FORMATO_PRUEBA },
-  { nombre: 'Boda 90 fotos · 30 pliegos · aire', n: 90, pliegos: 30, estilo: 'aire', formato: FORMATO_PRUEBA },
+  { nombre: 'Sesión 150 fotos · 40 pliegos · clásico', n: 150, pliegos: 40, estilo: 'clasico', formato: FORMATO_PRUEBA },
+  { nombre: 'Sesión 300 fotos · 40 pliegos · sangre', n: 300, pliegos: 40, estilo: 'sangre', formato: FORMATO_PRUEBA },
+  { nombre: 'Sesión 90 fotos · 30 pliegos · aire', n: 90, pliegos: 30, estilo: 'aire', formato: FORMATO_PRUEBA },
   {
     nombre: 'Apaisado 30×20 · 120 fotos · 30 pliegos',
     n: 120,
@@ -55,7 +55,7 @@ let html = `<!doctype html><meta charset="utf-8"><title>Informe del motor</title
 .g{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.p{background:#fff;padding:6px;border-radius:6px;box-shadow:0 1px 3px #0002}
 .p small{display:block;color:#8a7a6a;font-size:11px;margin-top:4px}svg{display:block;width:100%}</style>`;
 for (const c of casos) {
-  const fotos = bodaSintetica({ n: c.n, semilla: c.n });
+  const fotos = sesionSintetica({ n: c.n, semilla: c.n });
   const t = performance.now();
   const r = maquetarAlbum({ fotos, formato: c.formato, estilo: estiloBase(c.estilo, c.formato), pliegos: c.pliegos });
   const ms = performance.now() - t;

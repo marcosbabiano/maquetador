@@ -1,7 +1,7 @@
 import { crearAzar } from '../azar';
 import type { Cara, FotoMotor } from '../tipos';
 
-export interface OpcionesBoda {
+export interface OpcionesSesion {
   n: number;
   semilla?: number;
   /** Proporción de verticales (0..1). */
@@ -29,8 +29,8 @@ function hashCercano(h: string, azar: () => number, bits = 4): string {
   return arr.map((v) => v.toString(16)).join('');
 }
 
-/** Genera una boda sintética: momentos separados por saltos de tiempo, ráfagas y caras. */
-export function bodaSintetica(op: OpcionesBoda): FotoMotor[] {
+/** Genera una sesión sintética: momentos separados por saltos de tiempo, ráfagas y caras. */
+export function sesionSintetica(op: OpcionesSesion): FotoMotor[] {
   const azar = crearAzar(op.semilla ?? 1);
   const fotos: FotoMotor[] = [];
   let t = Date.UTC(2026, 5, 20, 10, 0, 0);

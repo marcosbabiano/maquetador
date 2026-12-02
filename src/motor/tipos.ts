@@ -72,6 +72,8 @@ export interface Estilo {
   permitirDoble: boolean;
   permitirSangre: boolean;
   permitirPaginaVacia: boolean;
+  /** Las páginas con fotos se llenan por completo (sin aire sobrante). */
+  rellenar: boolean;
 }
 
 export interface Rect {
