@@ -276,3 +276,26 @@ PSD por capas, ajuste automático de pesos con tus 👍/👎 acumulados, plantil
 | Otro ordenador | Las miniaturas viven en el Mac; en otro equipo hay que reconectar la carpeta con los originales. |
 | Detección de caras | Caras muy pequeñas en fotos de grupo; se decide el modelo midiendo con tus fotos en la fase 1. |
 | Perfil de color | Canvas trabaja en sRGB; si algún laboratorio exige otro espacio, se añade conversión con lcms (WASM). |
+
+---
+
+## 11. Supabase: plan del puente
+
+La revisión del proyecto existente se hizo en solo lectura el 2 de diciembre de 2026. No existe ningún esquema `albumes`, así que no hay colisión. Los detalles de la revisión se han comunicado en privado y no se guardan en el repositorio.
+
+### Migración `albumes_0001` (se aplicará al empezar la fase 2)
+1. `CREATE SCHEMA albumes;` y tipos enumerados (`estado_proyecto`).
+2. Tablas de §4.2 con `ENABLE ROW LEVEL SECURITY` en todas.
+3. Función `albumes.es_miembro()` (`SECURITY DEFINER`, `search_path` fijo) y políticas solo para `authenticated` que estén en `albumes.miembros`.
+4. `GRANT USAGE ON SCHEMA albumes TO authenticated;` y nada para `anon`.
+5. Bucket privado `albumes-revision`, con políticas nuevas en `storage.objects` con prefijo `albumes_` y filtradas por `bucket_id`.
+6. Añadir `albumes` a *Exposed schemas* (opción A, aprobada).
+7. Crear el usuario del estudio en Auth y darlo de alta en `albumes.miembros`.
+8. Edge Functions `albumes-revision` (proofing por token) y `albumes-notificar` (emails con **Resend**). La clave de Resend irá como secreto de la función, nunca en el navegador.
+9. Script de retirada total `supabase/migrations/retirar_albumes.sql`.
+
+### Decisiones confirmadas
+- Modos «todas las fotos» y «selección automática»: ambos están implementados en el motor.
+- Emails con Resend (habrá que verificar el dominio con unos registros DNS).
+- Netlify: sitio `maquetador-mb`.
+- Plantillas de laboratorio: antes de la fase de producción se buscarán las especificaciones públicas de Kitoli y DreamBooksPro para validarlas. No se usarán medidas inventadas.

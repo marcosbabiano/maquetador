@@ -11,8 +11,11 @@ const fs = require('node:fs');
 (async () => {
   const [url, carpeta, salida] = process.argv.slice(2);
   fs.mkdirSync(salida, { recursive: true });
-  const navegador = await chromium.launch();
-  const pagina = await navegador.newPage({ viewport: { width: 1512, height: 945 }, deviceScaleFactor: 2 });
+  // Para URLs remotas se usa el proxy de salida si existe
+  const remoto = !/localhost|127\.0\.0\.1/.test(url);
+  const proxy = remoto && process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY } : undefined;
+  const navegador = await chromium.launch(proxy ? { proxy } : {});
+  const pagina = await navegador.newPage({ viewport: { width: 1512, height: 945 }, deviceScaleFactor: 2, ignoreHTTPSErrors: false });
   const errores = [];
   pagina.on('pageerror', (e) => errores.push(String(e)));
   pagina.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
