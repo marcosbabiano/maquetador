@@ -39,6 +39,8 @@ export function costeTramo(fotos: FotoMotor[], saltos: number[], i: number, j: n
     let imp = 0;
     for (let t = i; t < j; t++) imp = Math.max(imp, importancia(fotos[t]!));
     c += (1 - imp) * (L === 1 ? 0.7 : 0.35);
+    // Una vertical sola no puede ir a doble página: deja una página vacía
+    if (L === 1 && fotos[i]!.alto > fotos[i]!.ancho) c += 0.6;
   }
   // Ráfagas casi idénticas en el mismo pliego
   let sim = 0;

@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import * as Comlink from 'comlink';
-import { maquetarAlbum, recomponerPliego } from '@/motor';
+import { componerPliego, maquetarAlbum, recomponerPliego } from '@/motor';
 
-const api = { maquetarAlbum, recomponerPliego };
+const api = { maquetarAlbum, recomponerPliego, componerPliego };
 export type ApiMotor = typeof api;
 Comlink.expose(api);

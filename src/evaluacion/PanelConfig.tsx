@@ -24,7 +24,7 @@ export function BotonCarpeta({ grande = false }: { grande?: boolean }) {
   return (
     <>
       <button className={`boton ${grande ? 'primario' : ''}`} style={grande ? { height: 46, padding: '0 22px', fontSize: 14.5 } : undefined} onClick={abrir}>
-        <Icono nombre="carpeta" tam={grande ? 18 : 16} /> {grande ? 'Elegir carpeta de la boda' : 'Cambiar carpeta'}
+        <Icono nombre="carpeta" tam={grande ? 18 : 16} /> {grande ? 'Elegir carpeta de fotos' : 'Cambiar carpeta'}
       </button>
       <input
         ref={input}

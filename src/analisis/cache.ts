@@ -5,9 +5,10 @@
 import type { ResultadoProceso } from './tipos';
 
 const DB = 'maquetador';
-const VERSION = 2;
+const VERSION = 3;
 const ANALISIS = 'analisis';
 const AJUSTES = 'ajustes';
+export const PROYECTOS = 'proyectos';
 
 let db: Promise<IDBDatabase> | null = null;
 
@@ -19,6 +20,7 @@ function abrir(): Promise<IDBDatabase> {
         const d = r.result;
         if (!d.objectStoreNames.contains(ANALISIS)) d.createObjectStore(ANALISIS);
         if (!d.objectStoreNames.contains(AJUSTES)) d.createObjectStore(AJUSTES);
+        if (!d.objectStoreNames.contains(PROYECTOS)) d.createObjectStore(PROYECTOS);
       };
       r.onsuccess = () => ok(r.result);
       r.onerror = () => ko(r.error);
@@ -27,7 +29,7 @@ function abrir(): Promise<IDBDatabase> {
   return db;
 }
 
-function peticion<T>(almacen: string, modo: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest): Promise<T> {
+export function peticion<T>(almacen: string, modo: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest): Promise<T> {
   return abrir().then(
     (d) =>
       new Promise<T>((ok, ko) => {

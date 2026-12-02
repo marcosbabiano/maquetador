@@ -72,9 +72,9 @@ function Bienvenida() {
             </motion.div>
           ))}
         </div>
-        <span className="etiqueta">Fase 1 · Banco de pruebas del motor</span>
+        <span className="etiqueta">Banco de pruebas del motor</span>
         <h2 style={{ marginTop: 10 }}>
-          Elige una boda y deja que el motor <em>maquete</em> el álbum
+          Elige una carpeta de fotos y deja que el motor <em>maquete</em> el álbum
         </h2>
         <p>
           Las fotos se analizan en este ordenador (EXIF, caras, color y nitidez) y nunca se suben a ningún sitio. Valora cada pliego con 👍 o 👎 para que
