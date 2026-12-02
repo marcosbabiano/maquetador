@@ -210,6 +210,8 @@ function construirDiseno(
   const graves = avisos.filter((a) => a.tipo === 'cara-cortada' || a.tipo === 'cara-pliegue').length;
   total *= Math.pow(0.8, graves);
   if (ctx.familiaPreferida && ctx.familiaPreferida === familia) total += 0.03;
+  // En el estilo a sangre, la foto encajada es un último recurso
+  if (ctx.estilo.nombre === 'sangre' && familia.includes('encajada')) total *= 0.8;
   const roles = asignarRoles(ordenados, desglose.jerarquia >= 0.5);
   const huecos: HuecoMaquetado[] = ordenados.map((h, i) => ({
     id: `h${i}`,

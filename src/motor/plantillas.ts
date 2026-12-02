@@ -140,8 +140,13 @@ function rellenosDinamicos(f: Formato, e: Estilo, pagina: 0 | 1, props: number[]
   return out;
 }
 
+/** Familias coherentes con cada estilo: «a sangre» no mezcla composiciones con aire. */
+const FAMILIAS_SANGRE = new Set(['vacia', 'sangre', 'encajada', 'rejilla', 'protagonista-apoyos', 'mosaico']);
+
 export function rellenosPagina(f: Formato, e: Estilo, pagina: 0 | 1, props: number[]): Relleno[] {
-  return [...rellenosBiblioteca(f, e, pagina, props.length), ...rellenosDinamicos(f, e, pagina, props)];
+  const todos = [...rellenosBiblioteca(f, e, pagina, props.length), ...rellenosDinamicos(f, e, pagina, props)];
+  if (e.nombre === 'sangre') return todos.filter((r) => FAMILIAS_SANGRE.has(r.familia));
+  return todos;
 }
 
 export interface EsquemaCruzado {

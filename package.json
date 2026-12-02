@@ -13,7 +13,9 @@
     "test:watch": "vitest",
     "bench": "vitest run --config vitest.bench.config.ts",
     "informe-motor": "vite-node scripts/informe-motor.ts",
-    "capturas": "node scripts/capturas.mjs"
+    "capturas": "node scripts/capturas.mjs",
+    "predev": "node scripts/copiar-ort.mjs",
+    "prebuild": "node scripts/copiar-ort.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
